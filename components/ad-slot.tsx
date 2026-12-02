@@ -12,7 +12,12 @@ export default async function AdSlot({
   format?: "inline" | "leaderboard";
 }) {
   if (isLive()) await connection();
-  const campaign = (await readPublicEntries("campaign")).find(
+  const campaigns = await readPublicEntries("campaign").catch(() => {
+    console.warn("Advertising placement omitted: campaign catalogue unavailable.");
+    return null;
+  });
+  if (campaigns === null) return null;
+  const campaign = campaigns.find(
     (c) =>
       c.category === placement &&
       c.merchant &&
